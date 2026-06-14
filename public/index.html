@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giá Vàng Hải Hồng</title>
+<style>
+body{font-family:Arial,sans-serif;margin:20px;background:#f7f7f7}
+.card{background:white;padding:15px;border-radius:8px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{border:1px solid #ddd;padding:10px}
+th{background:#1976d2;color:white}
+.buy{color:green;font-weight:bold}
+.sell{color:red;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Giá Vàng Hải Hồng</h1>
+<button onclick="loadData()">Refresh</button>
+<div id="meta" class="card">Loading...</div>
+<div id="tableContainer">Loading...</div>
+<script>
+async function loadData(){
+ try{
+   const response=await fetch('/api/gold');
+   const result=await response.json();
+   document.getElementById('meta').innerHTML=`
+   <b>Nguồn:</b> ${result.source}<br>
+   <b>Cập nhật:</b> ${result.update_time}<br>
+   <b>Tổng sản phẩm:</b> ${result.total}<br>
+   <b>Request Time:</b> ${new Date(result.requestTime).toLocaleString()}`;
+
+   let html='<table><thead><tr><th>Tên</th><th>Mua</th><th>Bán</th><th>Đơn vị</th></tr></thead><tbody>';
+   result.data.forEach(item=>{
+      html+=`<tr><td>${item.name}</td><td class="buy">${item.buy_raw}</td><td class="sell">${item.sell_raw}</td><td>${item.unit}</td></tr>`;
+   });
+   html+='</tbody></table>';
+   document.getElementById('tableContainer').innerHTML=html;
+ }catch(e){
+   document.getElementById('tableContainer').innerHTML=e.message;
+ }
+}
+loadData();
+</script>
+</body>
+</html>
